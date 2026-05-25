@@ -1,0 +1,179 @@
+﻿@using StoreLocatorApp.Admin.Helper;
+@model vmRetailer
+@{
+    ViewData["Title"] = "AddEditRetailer";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section styles {
+    <link href="~/js/Plugins/bootstrap-sweetalert/sweetalert.css" rel="stylesheet" />
+
+    <style>
+        .logo-preview-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        .logo-preview-img {
+            height: 80px;
+            width: auto;
+            border: 1px solid #e5e5e5;
+            padding: 4px;
+            background: #fff;
+        }
+
+        .logo-preview-close {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            line-height: 18px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 0;
+            cursor: pointer;
+            background: #fff;
+            box-shadow: 0 0 0 1px rgba(0,0,0,.15), 0 1px 3px rgba(0,0,0,.2);
+            color: #333;
+            font-size: 16px;
+            padding: 0;
+        }
+
+            .logo-preview-close:hover {
+                background: #f5f5f5;
+            }
+    </style>
+}
+<div class="app-wrapper">
+    <div class="app-content pt-3 p-md-3 p-lg-4">
+        <div class="container-xl">
+            <div class="row g-3 mb-4 align-items-center justify-content-between">
+                <div class="col-auto">
+                    <a class="btn btn-sm app-btn-primary" href="@Url.Action("GetNationalRetailers", "NationalRetailers")">
+                        &laquo; Back
+                    </a>
+                </div>
+            </div>
+            <div class="row g-3 mb-4 align-items-center justify-content-between">
+                <div class="col-auto">
+                    <h1 class="app-page-title mb-0"><i class="far fa-user-circle"></i>&nbsp;&nbsp;@(!string.IsNullOrEmpty(Model.Name) ? "Edit Retailer : " + (Model.Name) : "Add Retailer")</h1>
+                </div>
+            </div>
+            <div class="app-card app-card-settings shadow-sm p-4">
+                <div class="app-card-body">
+                    <form asp-action="AddEditRetailer" method="post" enctype="multipart/form-data" id="retailer-form">
+                        @Html.AntiForgeryToken()
+                        @if (Model.RetailerMasterId.HasValue)
+                        {
+                            <input type="hidden" asp-for="RetailerMasterId" />
+                        }
+
+                        <div class="mb-3">
+                            <label asp-for="Name" class="form-label"></label>
+                            <input asp-for="Name" class="form-control" />
+                            <span class="text-danger" asp-validation-for="Name"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Category" class="form-label"></label>
+                            <input asp-for="Category" class="form-control" />
+                            <span class="text-danger" asp-validation-for="Category"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Retailer Logo</label>
+
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="logo-preview-wrap">
+                                    <img id="logoPreview"
+                                         src="@(string.IsNullOrWhiteSpace(Model.Logo) ? "" : Model.Logo)"
+                                         alt="Retailer Logo"
+                                         class="logo-preview-img"
+                                         data-original="@(string.IsNullOrWhiteSpace(Model.Logo) ? "" : Model.Logo)" />
+
+                                    <button type="button"
+                                            id="btnClearLogo"
+                                            class="logo-preview-close"
+                                            style="display:@(string.IsNullOrWhiteSpace(Model.Logo) ? "none" : "inline-block");"
+                                            aria-label="Clear logo">
+                                        &times;
+                                    </button>
+                                </div>
+
+                                <div>
+                                    <input asp-for="LogoFile"
+                                           class="form-control"
+                                           accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml"
+                                           id="logoFileInput" />
+                                    <small class="text-muted d-block">
+                                        Allowed: png, jpg, jpeg, svg. Max ~20MB
+                                    </small>
+                                </div>
+                            </div>
+                            <input type="hidden" asp-for="RemoveLogo" id="removeLogoFlag" />
+                            <span class="text-danger" asp-validation-for="LogoFile"></span>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn app-btn-primary btnSaveRLocation">Save Changes</button>
+                            <a href="@Url.Action("GetNationalRetailers", "NationalRetailers")" class="btn app-btn-secondary-danger">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/Plugins/bootstrap-sweetalert/sweetalert.min.js"></script>
+
+    @if (TempData["SuccessMessage"] != null && TempData["SuccessMessage"].ToString() != "")
+    {
+        <script type="text/javascript">
+            swal({ title: 'Success!', confirmButtonClass: 'app-btn-primary', text: '@TempData["SuccessMessage"].ToString()', type: 'success' });
+        </script>
+    }
+    @if (TempData["ErrorMessage"] != null && TempData["ErrorMessage"].ToString() != "")
+    {
+        <script type="text/javascript">
+            swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: '@TempData["ErrorMessage"].ToString()', type: 'warning' });
+        </script>
+    }
+    <script type="text/javascript">
+        $(document).ready(function () {
+            const fileInput = document.getElementById('logoFileInput');
+            const img       = document.getElementById('logoPreview');
+            const btnClear  = document.getElementById('btnClearLogo');
+            const flag      = document.getElementById('removeLogoFlag');
+
+            fileInput.addEventListener('change', function () {
+              const f = this.files && this.files[0];
+              if (!f) {
+                const hasOriginal = !!(img.getAttribute('data-original'));
+                btnClear.style.display = (hasOriginal && flag.value !== "true") ? 'inline-block' : 'none';
+                return;
+              }
+              
+              const reader = new FileReader();
+              reader.onload = function (ev) {
+                img.src = ev.target.result;
+                btnClear.style.display = 'inline-block';
+                flag.value = "false"; // user picked a new file; do not remove
+              };
+              reader.readAsDataURL(f);
+            });
+
+            btnClear.addEventListener('click', function () {
+              fileInput.value = "";
+              img.src = ""; // clear preview
+              btnClear.style.display = 'none';
+              flag.value = "true"; // signal server to remove existing logo
+            });
+
+            document.addEventListener('DOMContentLoaded', function () {
+              const hasOriginal = !!(img.getAttribute('data-original'));
+              if (!hasOriginal) btnClear.style.display = 'none';
+            });
+        });
+    </script>
+}

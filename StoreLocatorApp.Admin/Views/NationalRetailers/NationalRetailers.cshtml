@@ -1,0 +1,225 @@
+﻿@using StoreLocatorApp.Admin.Helper;
+@{
+    ViewData["Title"] = "NationalRetailers";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section styles {
+    <link href="~/js/Plugins/bootstrap-sweetalert/sweetalert.css" rel="stylesheet" />
+    <style type="text/css">
+        .lnk-orange a {
+            color: #d47115;
+        }
+
+        /* Chrome, Safari, Edge, Opera */
+        input[type=number]::-webkit-outer-spin-button,
+        input[type=number]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Firefox */
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+}
+
+<div class="app-wrapper">
+    <div class="app-content pt-3 p-md-3 p-lg-4">
+        <div class="container-xl">
+            <div class="row g-3 mb-4 align-items-center justify-content-between">
+                <div class="col-auto">
+                    <h1 class="app-page-title mb-0">National Retailers</h1>
+                </div>
+                <div class="col-auto">
+                    <div class="page-utilities">
+                        <div class="row g-2 justify-content-start justify-content-md-end align-items-center">
+                            <div class="col-auto">
+                                <button class="btn btn-sm app-btn-secondary btnExportDataToCSV"><i class="fas fa-download"></i> Export All CSV</button>
+                                <a class="btn app-btn-primary" id="btnCreateNew" data-bs-toggle="create-new" href="@Url.Action("AddEditRetailer", "NationalRetailers")">
+                                    <i class="fas fa-plus-circle"></i> Create New
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-card app-card-orders-table shadow-sm">
+                <div class="app-card-body">
+                    <div class="table-responsive">
+                        <table class="table app-table-hover mb-0 text-left" id="slDatatable">
+                            <thead>
+                                <tr>
+                                    <th class="cell">Logo</th>
+                                    <th class="cell">Retailer Name</th>
+                                    <th class="cell">Category</th>
+                                    <th class="cell not-exported text-center">Edit</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="card shadow-sm mb-5">
+                <div class="app-card-body" style="padding:10px;">
+                    <div class="pagination-input-group d-flex align-items-center" style="justify-content: flex-end;">
+                        <label class="form-label">Go To Page</label>
+                        <input type="number" id="current-page-number" class="form-control" style="width:130px; margin-right:10px; margin-left:10px;" />
+                        <button class="btn app-btn-primary mr-3 btnChangePageNumber" style="margin-left: 5px;" onclick="ChangeDTPageNumber(this)">Go</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/js/Plugins/bootstrap-sweetalert/sweetalert.min.js"></script>
+
+    @if (TempData["SuccessMessage"] != null && TempData["SuccessMessage"].ToString() != "")
+    {
+        <script type="text/javascript">
+            swal({ title: 'Success!', confirmButtonClass: 'app-btn-primary', text: '@TempData["SuccessMessage"].ToString()', type: 'success' }, function () { window.location = '/NationalRetailers/GetNationalRetailers'; });
+        </script>
+    }
+    @if (TempData["ErrorMessage"] != null && TempData["ErrorMessage"].ToString() != "")
+    {
+        <script type="text/javascript">
+            swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: '@TempData["ErrorMessage"].ToString()', type: 'warning' });
+        </script>
+    }
+
+    <script type="text/javascript">
+        var dtLocations;
+        var removeRLocationIds = [];
+        var fullData = [];
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+        $(document).ready(function () {
+            LoadLocationsData();
+            $(".btnExportDataToCSV").click(function () {
+                CreateXhrRequest("/NationalRetailers/ExportNationalRetailersDataToCSV", { search: $('.dataTables_filter input').val() });
+            });
+
+            $('#current-page-number').on('input', function () {
+                var inputVal = parseInt($(this).val());
+                var page_info = dtLocations.page.info();
+                if (inputVal > 0 && inputVal <= page_info.pages) {
+                    $(".btnChangePageNumber").prop("disabled", false);
+                }
+                else {
+                    $(".btnChangePageNumber").prop("disabled", true);
+                }
+            });
+        });
+
+        function LoadLocationsData() {
+            if (!$.fn.DataTable.isDataTable('#slDatatable')) {
+                dtLocations = $("#slDatatable").DataTable({
+                    "bAutoWidth": false,
+                    "pagingType": 'full_numbers',
+                    "aaSorting": [[1, "asc"]],
+                    "lengthMenu": [[10, 20, 50, 100, 200, -1], [10, 20, 50, 100, 200, 'ALL']],
+                    "stateSave": true,
+                    "processing": true,
+                    "serverSide": true,
+                    "columns": [
+                        {
+                          data: "logo", orderable: false, className: "cell",
+                          render: function (data) {
+                            return data
+                              ? `<img src="${data}" alt="logo" style="height:24px;width:auto" onerror="this.style.display='none'">`
+                              : '';
+                          }
+                        },
+                        { "data": "name", "className": "cell" },
+                        { "data": "category", "className": "cell" },
+                        {
+                          data: 'retailerMasterId',
+                          orderable: false,
+                          render: (data) => data
+                            ? `<a href='/NationalRetailers/AddEditRetailer/?RetailerId=${data}' class='fa fa-edit'></a>`
+                            : '<span class="text-muted">—</span>',
+                            className: "cell text-center lnk-orange"
+                        }
+                    ],
+                    "language": {
+                        "emptyTable": "No Record Exists.",
+                    },
+                    "searchDelay": 500,
+                    "fnServerData": function (sSource, aoData, fnCallback) {
+                        var myData = {};
+                        $.each(aoData, function (key, val) {
+                            myData[val["name"]] = val["value"];
+                        });
+                        $.ajax({
+                            "dataType": 'json',
+                            "type": "POST",
+                            "contentType": "application/json; charset=utf-8",
+                            "url": '@Url.Action("GetNationalRetailersData", "NationalRetailers")' + '?&d=' + Math.random(),
+                            "data": JSON.stringify(myData),
+                            "success": function (json) {
+                                fullData = json.data || [];
+                                fnCallback(json);
+                                dtLocations.columns.adjust();
+                            }
+                        });
+                    },
+                    "drawCallback": function (settings) {
+                        var page_info = dtLocations.page.info();
+                        $('#current-page-number').val(page_info.page + 1);
+                    },
+                    "buttons": [
+                        {
+                            extend: 'csv',
+                            text: 'Export CSV',
+                            exportOptions: {
+                                columns: ':not(.not-exported)'
+                            },
+                            customize: function (csv) {
+                                if (fullData && fullData.length > 0) {
+                                    const escapeValue = value => {
+                                        if (value === null || value === undefined) return '';
+                                        const stringValue = value.toString();
+                                        // Escape double quotes by doubling them and wrap in double quotes if necessary
+                                        return stringValue.includes(',') || stringValue.includes('"') || stringValue.includes('\n')
+                                            ? `"${stringValue.replace(/"/g, '""')}"`
+                                            : stringValue;
+                                    };
+
+                                     const headers = [
+                                        "Retailer Name","Category"
+                                    ];
+
+                                    const rows = fullData.map(item => {
+                                    return [
+                                        escapeValue(item.name),
+                                        escapeValue(item.category),
+                                    ].join(",");
+                                });
+
+                                return headers.join(",") + "\n" + rows.join("\n");
+                                } else {
+                                    return 'No data available for export';
+                                }
+                            }
+                        }
+                    ]
+                });
+            }
+            else
+                dtLocations.draw();
+        }
+
+
+        function ChangeDTPageNumber(container) {
+            var txtValue = $(container).closest(".pagination-input-group").find("#current-page-number").val();
+            var pageNumber = parseInt(txtValue) - 1;
+            if (pageNumber >= 0)
+                $('#slDatatable').dataTable().fnPageChange(pageNumber);
+        }
+
+    </script>
+}

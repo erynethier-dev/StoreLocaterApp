@@ -1,0 +1,47 @@
+name = "store-locator-embed"
+
+uid = "34548009-4c33-e71a-3325-d4667a46671753202d14"
+
+type = "theme"
+
+[capabilities]
+  network_access = true
+
+[extension_points]
+  [[extension_points.app_embed]]
+    target = "body_end"
+
+[settings]
+  [[settings.group]]
+    name = "Map Configuration"
+    
+    [[settings.group.settings]]
+      type = "text"
+      id = "google_maps_api_key"
+      label = "Google Maps API Key"
+      default = "AIzaSyBmjzIkjmS4_-NRI1eXb2d9QeakFrd5FnM"
+      info = "Your Google Maps JavaScript API key"
+    
+    [[settings.group.settings]]
+      type = "checkbox"
+      id = "enable_search"
+      label = "Enable Location Search"
+      default = true
+      info = "Allow users to search for locations by address"
+    
+    [[settings.group.settings]]
+      type = "checkbox"
+      id = "enable_filters"
+      label = "Enable Tag Filters"
+      default = true
+      info = "Show tag-based filtering options"
+    
+    [[settings.group.settings]]
+      type = "range"
+      id = "default_zoom"
+      label = "Default Map Zoom Level"
+      min = 1
+      max = 20
+      step = 1
+      default = 12
+      info = "Initial zoom level for the map"

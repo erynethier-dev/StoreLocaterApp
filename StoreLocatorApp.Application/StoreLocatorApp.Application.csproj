@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CsvHelper" Version="33.0.1" />
+    <PackageReference Include="Hangfire.AspNetCore" Version="1.8.21" />
+    <PackageReference Include="Hangfire.SqlServer" Version="1.8.21" />
+    <PackageReference Include="Microsoft.AspNetCore.Http" Version="2.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StoreLocatorApp.Common\StoreLocatorApp.Common.csproj" />
+    <ProjectReference Include="..\StoreLocatorApp.Domain\StoreLocatorApp.Domain.csproj" />
+    <ProjectReference Include="..\StoreLocatorApp.Infrastructure\StoreLocatorApp.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,547 @@
+﻿@using StoreLocatorApp.Admin.Helper;
+@{
+    ViewData["Title"] = "RetailerLocations";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section styles {
+    <link href="~/js/Plugins/bootstrap-sweetalert/sweetalert.css" rel="stylesheet" />
+    <style type="text/css">
+        .lnk-orange a {
+            color: #d47115;
+        }
+
+        /* Chrome, Safari, Edge, Opera */
+        input[type=number]::-webkit-outer-spin-button,
+        input[type=number]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Firefox */
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+}
+
+<div class="app-wrapper">
+    <div class="app-content pt-3 p-md-3 p-lg-4">
+        <div class="container-xl">
+            <div class="row g-3 mb-4 align-items-center justify-content-between">
+                <div class="col-auto">
+                    <h1 class="app-page-title mb-0">Retailer Locations</h1>
+                </div>
+                <div class="col-auto">
+                    <div class="page-utilities">
+                        <div class="row g-2 justify-content-start justify-content-md-end align-items-center">
+                            <div class="col-auto">
+                                <button class="btn btn-sm app-btn-secondary btnExportDataToCSV"><i class="fas fa-download"></i> Export All CSV</button>
+                                <a class="btn app-btn-primary" id="btnCreateNew" data-bs-toggle="create-new" href="@Url.Action("AddEditLocation", "Home")">
+                                    <i class="fas fa-plus-circle"></i> Create New
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-card app-card-orders-table shadow-sm">
+                <div class="app-card-body">
+                    <div class="table-responsive">
+                        <table class="table app-table-hover mb-0 text-left" id="slDatatable">
+                            <thead>
+                                <tr>
+                                    <th colspan="15" class="text-end">
+                                        <button class="btn app-btn-primary" id="table-export-btn"><i class="fas fa-download"></i> Export CSV</button>
+                                        <button class="btn app-btn-secondary btn-select-remove-location"><i class="fa fa-archive"></i>&nbsp;Delete Selected</button>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th class="cell not-exported">
+                                        <input type="checkbox" id="checkall" />
+                                    </th>
+                                    <th class="cell">Retailer</th>
+                                    <th class="cell">Category</th>
+                                    <th class="cell">Location</th>
+                                    <th class="cell">Address</th>
+                                    <th class="cell">Phone Number</th>
+                                    <th class="cell">Last Update</th>
+                                    <th class="cell not-exported text-center">Edit</th>
+                                    <th class="cell not-exported text-center">View</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="card shadow-sm mb-5">
+                <div class="app-card-body" style="padding:10px;">
+                    <div class="pagination-input-group d-flex align-items-center" style="justify-content: flex-end;">
+                        <label class="form-label">Go To Page</label>
+                        <input type="number" id="current-page-number" class="form-control" style="width:130px; margin-right:10px; margin-left:10px;" />
+                        <button class="btn app-btn-primary mr-3 btnChangePageNumber" style="margin-left: 5px;" onclick="ChangeDTPageNumber(this)">Go</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/js/Plugins/bootstrap-sweetalert/sweetalert.min.js"></script>
+
+    @if (TempData["SuccessMessage"] != null && TempData["SuccessMessage"].ToString() != "")
+    {
+        <script type="text/javascript">
+            swal({ title: 'Success!', confirmButtonClass: 'app-btn-primary', text: '@TempData["SuccessMessage"].ToString()', type: 'success' }, function () { window.location = '/Home/GetRetailerLocations'; });
+        </script>
+    }
+    @if (TempData["ErrorMessage"] != null && TempData["ErrorMessage"].ToString() != "")
+    {
+        <script type="text/javascript">
+            swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: '@TempData["ErrorMessage"].ToString()', type: 'warning' });
+        </script>
+    }
+
+    <script type="text/javascript">
+        var dtLocations;
+        var removeRLocationIds = [];
+        var fullData = [];
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+        $(document).ready(function () {
+            $(document).on("change", ".remove-multi-location", function () {
+                if ($(this).prop("checked")) {
+                    removeRLocationIds.push(parseInt($(this).val()));
+                } else {
+                    var index = removeRLocationIds.indexOf(parseInt($(this).val()));
+                    removeRLocationIds.splice(index, 1);
+                }
+                // Check if all checkboxes are checked
+                var allChecked = $(".remove-multi-location").length === $(".remove-multi-location:checked").length;
+                $("#checkall").prop("checked", allChecked);
+            });
+
+            $("#checkall").change(function () {
+                var checked = $(this).prop("checked");
+                $(".remove-multi-location").each(function () {
+                    $(this).prop("checked", checked);
+                    if ($(this).prop("checked")) {
+                        removeRLocationIds.push(parseInt($(this).val()));
+                    } else {
+                        var index = removeRLocationIds.indexOf(parseInt($(this).val()));
+                        removeRLocationIds.splice(index, 1);
+                    }
+                });
+            });
+
+            LoadLocationsData();
+            $('#slDatatable tbody').on('click', 'td.dt-control', function () {
+                var tr = $(this).closest('tr');
+                var row = dtLocations.row(tr);
+
+                if (row.child.isShown()) {
+                    // This row is already open - close it
+                    row.child.hide();
+                    tr.removeClass('dt-hasChild');
+                    tr.removeClass('shown');
+                }
+                else {
+                    // Open this row
+                    row.child(format(row.data())).show();
+                    tr.addClass('dt-hasChild');
+                    tr.addClass('shown');
+                }
+            });
+
+            $(".btnExportDataToCSV").click(function () {
+                CreateXhrRequest("/Home/ExportRLocationsDataToCSV", { search: $('.dataTables_filter input').val() });
+            });
+
+            $('#current-page-number').on('input', function () {
+                var inputVal = parseInt($(this).val());
+                var page_info = dtLocations.page.info();
+                if (inputVal > 0 && inputVal <= page_info.pages) {
+                    $(".btnChangePageNumber").prop("disabled", false);
+                }
+                else {
+                    $(".btnChangePageNumber").prop("disabled", true);
+                }
+            });
+        });
+
+        function LoadLocationsData() {
+            if (!$.fn.DataTable.isDataTable('#slDatatable')) {
+                dtLocations = $("#slDatatable").DataTable({
+                    "bAutoWidth": false,
+                    "pagingType": 'full_numbers',
+                    "aaSorting": [[1, "asc"]],
+                    "lengthMenu": [[10, 20, 50, 100, 200, -1], [10, 20, 50, 100, 200, 'ALL']],
+                    "stateSave": true,
+                    "processing": true,
+                    "serverSide": true,
+                    "columns": [
+                         {
+                          data: 'retailerLocationId',
+                          render: (data, type, row) =>
+                            `<input type="checkbox" class="row-checkbox remove-multi-location" value="${row.retailerLocationId}">`,
+                          orderable: false,
+                          width: "5%",
+                          className: "cell"
+                        },
+                        { "data": "retailerName", "className": "cell" },
+                        { "data": "category", "className": "cell" },
+                        { "data": "locationName", "className": "cell" },
+                        {
+                            data: null,
+                            className: "cell",
+                            render: function (data, type, row) {
+                                const parts = [];
+                                if (row.address) parts.push(row.address);
+                                if (row.city) parts.push(row.city);
+
+                                const stateZip = [row.state, row.zipcode]
+                                    .filter(x => x && x.trim() !== "")
+                                    .join(" ");
+                                if (stateZip) parts.push(stateZip);
+
+                                return parts.join(", ");
+                            }
+                        },
+                        { "data": "phoneNumber", "orderable": false, "className": "cell" },
+                        {
+                          data: 'lastUpdated',
+                          render: (data, type, row) =>{
+                              if (row.lastUpdated != null) {
+                                    return formateDateCell(row.lastUpdated);
+                                }
+                                else
+                                    return `<span>-</span>`;
+                          },
+                          orderable: false,
+                          className: "cell"
+                        },
+                        {
+                          data: 'retailerLocationId',
+                          render: (data) => data
+                            ? `<a href='/Home/AddEditLocation/?locationId=${data}' class='fa fa-edit'></a>`
+                            : '<span class="text-muted">—</span>',
+                            className: "cell text-center lnk-orange"
+                        },
+                        {
+                            "className": 'dt-control',
+                            "orderable": false,
+                            "data": null,
+                            "defaultContent": ''
+
+                        }
+                    ],
+                    "language": {
+                        "emptyTable": "No Record Exists.",
+                    },
+                    "searchDelay": 500,
+                    "fnServerData": function (sSource, aoData, fnCallback) {
+                        var myData = {};
+                        $.each(aoData, function (key, val) {
+                            myData[val["name"]] = val["value"];
+                        });
+                        $.ajax({
+                            "dataType": 'json',
+                            "type": "POST",
+                            "contentType": "application/json; charset=utf-8",
+                            "url": '@Url.Action("GetRetailerLocationsData", "Home")' + '?&d=' + Math.random(),
+                            "data": JSON.stringify(myData),
+                            "success": function (json) {
+                                fullData = json.data || [];
+                                fnCallback(json);
+                                dtLocations.columns.adjust();
+                            }
+                        });
+                    },
+                    "drawCallback": function (settings) {
+                        var page_info = dtLocations.page.info();
+                        $('#current-page-number').val(page_info.page + 1);
+                    },
+                    "buttons": [
+                        {
+                            extend: 'csv',
+                            text: 'Export CSV',
+                            exportOptions: {
+                                columns: ':not(.not-exported)'
+                            },
+                            customize: function (csv) {
+                                if (fullData && fullData.length > 0) {
+                                    const escapeValue = value => {
+                                        if (value === null || value === undefined) return '';
+                                        const stringValue = value.toString();
+                                        // Escape double quotes by doubling them and wrap in double quotes if necessary
+                                        return stringValue.includes(',') || stringValue.includes('"') || stringValue.includes('\n')
+                                            ? `"${stringValue.replace(/"/g, '""')}"`
+                                            : stringValue;
+                                    };
+
+                                     const headers = [
+                                        "Retailer Name","Category","Location Name","Google Maps Directions",
+                                        "Address","City","State","Zip Code",
+                                        "Sunday Hours","Monday Hours","Tuesday Hours","Wednesday Hours",
+                                        "Thursday Hours","Friday Hours","Saturday Hours",
+                                        "Store URL","Phone Number","Latitude","Longitude"
+                                    ];
+
+                                    const rows = fullData.map(item => {
+                                    const dayHours = formatHoursForCsv(item);
+
+                                    return [
+                                        escapeValue(item.retailerName),
+                                        escapeValue(item.category),
+                                        escapeValue(item.locationName),
+                                        escapeValue(item.gMapDirection),
+                                        escapeValue(item.address),
+                                        escapeValue(item.city),
+                                        escapeValue(item.state),
+                                        escapeValue(item.zipcode),
+                                        escapeValue(dayHours["Sunday"]),
+                                        escapeValue(dayHours["Monday"]),
+                                        escapeValue(dayHours["Tuesday"]),
+                                        escapeValue(dayHours["Wednesday"]),
+                                        escapeValue(dayHours["Thursday"]),
+                                        escapeValue(dayHours["Friday"]),
+                                        escapeValue(dayHours["Saturday"]),
+                                        escapeValue(item.storeUrl),
+                                        escapeValue(item.phoneNumber),
+                                        escapeValue(item.latitude),
+                                        escapeValue(item.longitude)
+                                    ].join(",");
+                                });
+
+                                return headers.join(",") + "\n" + rows.join("\n");
+                                } else {
+                                    return 'No data available for export';
+                                }
+                            }
+                        }
+                    ]
+                });
+            }
+            else
+                dtLocations.draw();
+        }
+
+        function hoursHtml(hrs) {
+          if (!hrs || !hrs.length) return '<span class="text-muted">—</span>';
+          return hrs.map(h => {
+            const from = h.from || '—';
+            const to = h.to || '—';
+            return `<span class="badge bg-light text-dark border me-1 mb-1">${h.dayOfWeek.slice(0,3)} ${from}–${to}</span>`;
+          }).join(' ');
+        }
+
+        function DeleteRLocations(cb, locIDs) {
+            var cbVal = Array.from(cb).some(checkbox => checkbox.checked);
+            // Ensure locIDs is always an array
+            locIDs = Array.isArray(locIDs) ? locIDs : [locIDs];
+
+            if (cbVal) {
+                swal({
+                    title: "Warning",
+                    text: "Are you sure you want to delete these locations?",
+                    type: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: '#DD6B55',
+                    confirmButtonText: 'Yes, I am sure!',
+                    cancelButtonText: "No, cancel it!",
+                    confirmButtonClass: "app-btn-secondary-danger",
+                    cancelButtonClass: "app-btn-primary",
+                    closeOnConfirm: false,
+                    closeOnCancel: false
+                },
+                    function (isConfirm) {
+                        if (isConfirm) {
+                            BlockUI();
+                            $.ajax({
+                                url: "/Home/DeleteRetailerLocations",
+                                type: "POST",
+                                data: { locationIDs: locIDs }
+                            }).done(function (result) {
+                                $.unblockUI();
+                                if (result.error) {
+                                    // Revert the check state for all involved checkboxes
+                                        cb.forEach(checkbox => {
+                                            $(checkbox).prop('checked', !$(checkbox).prop('checked'));
+                                        });
+                                    swal({
+                                        title: 'Warning',
+                                        confirmButtonClass: 'app-btn-primary',
+                                        text: 'Save failed. Reason: ' + result.errorText,
+                                        type: 'warning'
+                                    });
+                                } else {
+                                    locIDs.forEach(id => {
+                                        var row = dtLocations.row(function (idx, data, node) {
+                                            return data[0] === id;
+                                        });
+
+                                        if (row.length) {
+                                            row.remove();
+                                        }
+                                    });
+                                    $("#checkall").prop("checked", false)
+                                    dtLocations.draw(false);
+                                    swal({
+                                        title: 'Success!',
+                                        confirmButtonClass: 'app-btn-primary',
+                                        text: result.message,
+                                        type: 'success'
+                                    });
+                                }
+                            }).fail(function (jqXHR, textStatus, errorThrown) {
+                                $.unblockUI();
+                                    cb.forEach(checkbox => {
+                                        $(checkbox).prop('checked', !$(checkbox).prop('checked'));
+                                    });
+
+                                swal({
+                                    title: 'Warning',
+                                    confirmButtonClass: 'app-btn-primary',
+                                    text: 'Save Failed. Reason: ' + jqXHR.responseText,
+                                    type: 'warning'
+                                });
+                            });
+                            return false;
+                        } else {
+                            swal.close();
+                            return false;
+                        }
+                    });
+            }
+        }
+
+        function format(d) {
+            // `d` is the original data object for the row
+            const order = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+            const hrs = Array.isArray(d.hrs) ? d.hrs.slice() : [];
+
+            hrs.sort((a,b) => order.indexOf(a.dayOfWeek) - order.indexOf(b.dayOfWeek));
+
+             const mapLink = d.gMapDirection
+            ? `<a href="${d.gMapDirection}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fa fa-map"></i> Map</a>`
+            : "-";
+
+            const storeLink = d.storeUrl
+            ? `<a href="${d.storeUrl}" target="_blank" class="link-primary text-truncate d-inline-block">Click here</a>`
+            : "-";
+
+            const lat = d.latitude ?? "-";
+            const lng = d.longitude ?? "-";
+
+            const rowspan = hrs.length || 1;
+
+            let rowsHtml = "";
+            hrs.forEach((h, index) => {
+              const day = h?.dayOfWeek ?? "";
+              let timeText;
+
+              if (!h || h.visible === false) {
+                timeText = "Closed";
+              } else {
+                const from = (h.from ?? "").trim();
+                const to   = (h.to ?? "").trim();
+
+                if (from && to)       timeText = `${from} - ${to}`;
+                else if (from && !to) timeText = `From ${from}`;
+                else if (!from && to) timeText = `Until ${to}`;
+                else                  timeText = "-";
+              }
+
+              const hoursCell = `
+                <div class="d-flex justify-content-between">
+                  <span>${day}</span>
+                  <span class="text-nowrap">${timeText}</span>
+                </div>`;
+
+              if (index === 0) {
+                rowsHtml += `
+                  <tr>
+                    <td class="text-start" style="width:40%;">${hoursCell}</td>
+                    <td class="text-center align-middle" rowspan="${rowspan}" style="width:15%;">${mapLink}</td>
+                    <td class="text-center align-middle" rowspan="${rowspan}" style="width:15%;">${storeLink}</td>
+                    <td class="text-center align-middle" rowspan="${rowspan}" style="width:15%;">${lat}</td>
+                    <td class="text-center align-middle" rowspan="${rowspan}" style="width:15%;">${lng}</td>
+                  </tr>`;
+              } else {
+                rowsHtml += `
+                  <tr>
+                    <td class="text-start">${hoursCell}</td>
+                  </tr>`;
+              }
+            });
+
+            return `
+              <table class="table w-100 mb-0 align-middle border" style="max-width:fit-content">
+                <thead>
+                  <tr>
+                    <th class="text-start" style="width:40%;">Hours</th>
+                    <th class="text-center" style="width:15%;">Map Link</th>
+                    <th class="text-center" style="width:15%;">Store URL</th>
+                    <th class="text-center" style="width:15%;">Latitude</th>
+                    <th class="text-center" style="width:15%;">Longitude</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml}
+                </tbody>
+              </table>`;
+        }
+        
+        function formatHoursForCsv(d) {
+            const order = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+            const hrs = Array.isArray(d.hrs) ? d.hrs.slice() : [];
+            const result = {};
+
+            order.forEach(day => {
+                const h = hrs.find(x => x.dayOfWeek === day);
+                if (!h || h.visible === false) {
+                    result[day] = "Closed";
+                } else {
+                    const from = (h.from ?? "").trim();
+                    const to   = (h.to ?? "").trim();
+                    if (from && to)       result[day] = `${from} - ${to}`;
+                    else if (from && !to) result[day] = `From ${from}`;
+                    else if (!from && to) result[day] = `Until ${to}`;
+                    else                  result[day] = "-";
+                }
+            });
+
+            return result;
+        }
+
+        function formateDateCell(strDate) {
+            var dateVal = new Date(strDate);
+            var date = dateVal.getDate();
+            var Month = monthNames[dateVal.getMonth()];
+            var Hours = dateVal.getHours();
+            var Mins = (dateVal.getMinutes() < 10 ? '0' : '') + dateVal.getMinutes();
+            var period = Hours >= 12 ? 'PM' : 'AM';
+            var Year = dateVal.getFullYear();
+            return '<span>' + date + ' ' + Month + ' ' + Year + '</span><span class="note">' + Hours + ':' + Mins + ' ' + period + '</span>';
+        }
+
+        function ChangeDTPageNumber(container) {
+            var txtValue = $(container).closest(".pagination-input-group").find("#current-page-number").val();
+            var pageNumber = parseInt(txtValue) - 1;
+            if (pageNumber >= 0)
+                $('#slDatatable').dataTable().fnPageChange(pageNumber);
+        }
+
+        $(".btn-select-remove-location").click(function (event) {
+            event.preventDefault();
+            DeleteRLocations($('.remove-multi-location:checked').toArray(), removeRLocationIds)
+        });
+
+        $('#table-export-btn').on('click', function () {
+            dtLocations.button('.buttons-csv').trigger();
+        });
+
+    </script>
+}

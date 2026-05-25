@@ -1,0 +1,34 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "04a819ce5e1a155ed4c6a26af518748a"
+name = "Dynamic Store Locator - Dev App"
+application_url = "https://neighbors-branches-commitments-happen.trycloudflare.com"
+embedded = true
+handle = "dynamic-store-locator-dev-app"
+
+[build]
+automatically_update_urls_on_dev = true
+dev_store_url = "dev-dynamic-store-locator.myshopify.com"
+include_config_on_deploy = true
+
+[webhooks]
+api_version = "2025-04"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "read_customers,read_orders,read_themes,write_app_proxy,write_themes"
+
+[auth]
+redirect_urls = [
+  "https://neighbors-branches-commitments-happen.trycloudflare.com/auth/callback",
+  "https://neighbors-branches-commitments-happen.trycloudflare.com/auth/shopify/callback",
+  "https://neighbors-branches-commitments-happen.trycloudflare.com/api/auth/callback"
+]
+
+[app_proxy]
+url = "https://neighbors-branches-commitments-happen.trycloudflare.com/api/proxy"
+subpath = "h1-store-locator"
+prefix = "apps"
+
+[pos]
+embedded = false

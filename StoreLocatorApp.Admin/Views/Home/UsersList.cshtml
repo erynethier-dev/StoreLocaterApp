@@ -1,0 +1,151 @@
+﻿@model List<vmUsers>
+@{
+    ViewData["Title"] = "Users";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section styles{
+    <link href="~/js/Plugins/bootstrap-sweetalert/sweetalert.css" rel="stylesheet" />
+    <style type="text/css">
+        .lnk-orange a {
+            color: #d47115;
+        }
+    </style>
+}
+<div class="app-wrapper">
+    <div class="app-content pt-3 p-md-3 p-lg-4">
+        <div class="container-xl">
+            <div class="row g-3 mb-4 align-items-center justify-content-between">
+                <div class="col-auto">
+                    <h1 class="app-page-title mb-0">Users</h1>
+                </div>
+                <div class="col-auto">
+                    <div class="page-utilities">
+                        <div class="row g-2 justify-content-start justify-content-md-end align-items-center">
+                            <div class="col-auto">
+                                <a class="btn app-btn-primary" id="btnCreateNew" data-bs-toggle="create-new" href="@Url.Action("AddEditUser", "Home")">
+                                    <i class="fas fa-plus-circle"></i> Create New
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="orders-table-tab-content">
+                <div class="tab-pane fade show active" id="orders-all" role="tabpanel" aria-labelledby="orders-all-tab">
+                    <div class="app-card app-card-orders-table shadow-sm mb-5">
+                        <div class="app-card-body">
+                            <div class="table-responsive">
+                                <table class="table app-table-hover mb-0 text-left" id="slDatatable">
+                                    <thead>
+                                        <tr>
+                                            <th class="cell">Username</th>
+                                            <th class="cell">Email</th>
+                                            <th class="cell">IsActive</th>
+                                            <th class="cell text-center" style="width:6%;"></th>
+                                            <th class="cell text-center" style="width:1%;">Edit</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (int i = 0; i < Model.Count; i++)
+                                        {
+                                            <tr>
+                                                <td>@Model[i].Username</td>
+                                                <td>@Model[i].Email</td>
+                                                <td>
+                                                    <div class="form-check form-switch">
+                                                        @if (Model[i].IsActive)
+                                                        {
+                                                            <input class="form-check-input chkIsActive" type="checkbox" id="settings-switch-1" checked>
+                                                        }
+                                                        else
+                                                        {
+                                                            <input class="form-check-input chkIsActive" type="checkbox" id="settings-switch-1">
+                                                        }
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <a class="btn-sm app-btn-secondary" style="cursor:pointer;" onclick="btnUserShop('@Model[i].userID', this); return false;">Save</a>
+                                                </td>
+                                                <td class="cell text-center lnk-orange">
+                                                    <a href="/Home/AddEditUser/?userId=@Model[i].userID" class="fa fa-edit"></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script src="~/js/Plugins/bootstrap-sweetalert/sweetalert.min.js"></script>
+    @if (TempData["SuccessMessage"] != null && TempData["SuccessMessage"].ToString() != "")
+    {
+        <script type="text/javascript">
+            swal({ title: 'Success!', confirmButtonClass: 'app-btn-primary', text: '@TempData["SuccessMessage"].ToString()', type: 'success' });
+        </script>
+    }
+    @if (TempData["ErrorMessage"] != null && TempData["ErrorMessage"].ToString() != "")
+    {
+        <script type="text/javascript">
+            swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: '@TempData["ErrorMessage"].ToString()', type: 'warning' });
+        </script>
+    }
+    <script type="text/javascript">
+        var dtUserMaster;
+        $(document).ready(function () {
+            LoadUserData();
+        });
+
+        function LoadUserData() {
+            if (!$.fn.DataTable.isDataTable('#slDatatable')) {
+                dtUserMaster = $("#slDatatable").DataTable({
+                    "bAutoWidth": false,
+                    pagingType: 'full_numbers',
+                    "aaSorting": [[0, "asc"]],
+                    "lengthMenu": [[10, 20, 50, 100, 200, -1], [10, 20, 50, 100, 200, 'ALL']],
+                    "columnDefs": [
+                        {
+                            'bSortable': false,
+                            'targets': [2, 3]
+                        }
+                    ],
+                    "language": {
+                        "emptyTable": "No Record Exists.",
+                    }
+                });
+            }
+            else
+                dtUserMaster.draw();
+        }
+
+        function btnUserShop(userID, btn) {
+            var tr = $(btn).closest("tr");
+            var IsActive = $(tr).find(".chkIsActive").prop("checked");
+
+            BlockUI();
+            $.ajax({
+                url: "/Auth/SaveUserData",
+                type: "POST",
+                data: { userID: userID, isActive: IsActive }
+            }).done(function (result) {
+                $.unblockUI();
+                if (result.error)
+                    swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: 'Save failed. Reason: ' + result.errorText, type: 'warning' });
+                else
+                    swal({ title: 'Success!', confirmButtonClass: 'app-btn-primary', text: result.message, type: 'success' }, function () { dtUserMaster.draw(); });
+            }).fail(function (jqXHR, textStatus, errorThrown) {
+                $.unblockUI();
+                swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: 'Save Failed. Reason: ' + jqXHR.responseText, type: 'warning' });
+            });
+            return false;
+        }
+    </script>
+}
+

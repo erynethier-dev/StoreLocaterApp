@@ -1,0 +1,44 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "d4874ca8461acd0ab6feb7679cdf42db"
+name = "Dynamic Store Locator - Beta 1"
+application_url = "https://slfront-b1.h1storelocator.com"
+embedded = true
+handle = "dynamic-store-locator-beta-5"
+
+[webhooks]
+api_version = "2025-07"
+
+  [[webhooks.subscriptions]]
+  uri = "https://slapi-b1.h1storelocator.com/api/Webhooks/customer-data-request"
+  compliance_topics = [ "customers/data_request" ]
+
+  [[webhooks.subscriptions]]
+  uri = "https://slapi-b1.h1storelocator.com/api/Webhooks/customer-redact"
+  compliance_topics = [ "customers/redact" ]
+
+  [[webhooks.subscriptions]]
+  uri = "https://slapi-b1.h1storelocator.com/api/Webhooks/shop-redact"
+  compliance_topics = [ "shop/redact" ]
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "read_customers,read_orders,read_themes,write_app_proxy,write_themes,write_files,read_files"
+
+[auth]
+redirect_urls = [
+  "https://slfront-b1.h1storelocator.com/auth/callback",
+  "https://slfront-b1.h1storelocator.com/auth/shopify/callback",
+  "https://slfront-b1.h1storelocator.com/api/auth/callback"
+]
+
+[app_proxy]
+url = "https://slfront-b1.h1storelocator.com/api/proxy"
+subpath = "h1-store-locator"
+prefix = "apps"
+
+[pos]
+embedded = false
+
+[build]
+automatically_update_urls_on_dev = true

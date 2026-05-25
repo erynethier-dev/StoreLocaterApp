@@ -1,0 +1,153 @@
+﻿@{
+    ViewData["Title"] = "ShopMasters";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section styles{
+    <link href="~/js/Plugins/bootstrap-sweetalert/sweetalert.css" rel="stylesheet" />
+}
+<div class="app-wrapper">
+    <div class="app-content pt-3 p-md-3 p-lg-4">
+        <div class="container-xl">
+            <div class="row g-3 mb-4 align-items-center justify-content-between">
+                <div class="col-auto">
+                    <h1 class="app-page-title mb-0">Installed Stores</h1>
+                </div>
+            </div>
+
+            <div class="tab-content" id="orders-table-tab-content">
+                <div class="tab-pane fade show active" id="orders-all" role="tabpanel" aria-labelledby="orders-all-tab">
+                    <button class="btn btn-sm app-btn-secondary mb-2 btnExportDataToCSV"><i class="fas fa-download"></i> Export CSV</button>
+                    <div class="app-card app-card-orders-table shadow-sm mb-5">
+                        <div class="app-card-body">
+                            <div class="table-responsive">
+                                <table class="table app-table-hover mb-0 text-left" id="slDatatable">
+                                    <thead>
+                                        <tr>
+                                            <th class="cell">Shop</th>
+                                            <th class="cell">StoreEmail</th>
+                                            <th class="cell">FirstInstalledAt</th>
+                                            <th class="cell">Plan</th>
+                                            <th class="cell">GMap API Key</th>
+                                            <th class="cell">Faire</th>
+                                            <th class="cell">Shopify B2B</th>
+                                            <th class="cell">National Retailers</th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script src="~/js/Plugins/bootstrap-sweetalert/sweetalert.min.js"></script>
+    <script type="text/javascript">
+        var dtShopMaster;
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+        ];
+        $(document).ready(function () {
+            LoadShopMasterData();
+
+            $(".btnExportDataToCSV").click(function () {
+                CreateXhrRequest("/Home/ExportShopMastersDataToCSV", { search: $('.dataTables_filter input').val() });
+            });
+        });
+
+        function LoadShopMasterData() {
+            if (!$.fn.DataTable.isDataTable('#slDatatable')) {
+                dtShopMaster = $("#slDatatable").DataTable({
+                    "bAutoWidth": false,
+                    pagingType: 'full_numbers',
+                    "aaSorting": [[2, "desc"]],
+                    "lengthMenu": [[10, 20, 50, 100, 200, -1], [10, 20, 50, 100, 200, 'ALL']],
+                    "processing": true,
+                    "serverSide": true,
+                    "columns": [
+                        { "data": "shop", "width": "5%", "className": "cell" },
+                        { "data": "storeEmail", "width": "5%", "className": "cell" },
+                        { "data": "firstInstalledAt", "width": "5%", "className": "cell" },
+                        { "data": "plan", "width": "5%", "className": "cell" },
+                        { "data": "gMapApiKey", "width": "5%", "className": "cell" },
+                        { "data": "faireIntegration", "width": "5%", "className": "cell" },
+                        { "data": "shopifyB2BIntegration", "width": "5%", "className": "cell" },
+                        { "data": "retailersIntegration", "width": "5%", "className": "cell" },
+                    ],
+                    "columnDefs": [
+                        {
+                            "render": function (data, type, row) {
+                                var dateVal = new Date(row.firstInstalledAt);
+                                var date = dateVal.getDate();
+                                var Month = monthNames[dateVal.getMonth()];
+                                var Hours = dateVal.getHours();
+                                var Mins = (dateVal.getMinutes() < 10 ? '0' : '') + dateVal.getMinutes();
+                                var period = Hours >= 12 ? 'PM' : 'AM';
+                                var Year = dateVal.getFullYear();
+                                return '<span>' + date + ' ' + Month + ' ' + Year + '</span><span class="note">' + Hours + ':' + Mins + ' ' + period + '</span>';
+                            },
+                            'targets': 2
+                        },
+                        {
+                            "render": function (data, type, row) {
+                                if (row.faireIntegration)
+                                    return '<span class="badge bg-success">Yes</span>';
+                                else
+                                    return '<span class="badge bg-danger">No</span>';
+                            },
+                            'targets': 5
+                        },
+                        {
+                            "render": function (data, type, row) {
+                                if (row.shopifyB2BIntegration)
+                                    return '<span class="badge bg-success">Yes</span>';
+                                else
+                                    return '<span class="badge bg-danger">No</span>';
+                            },
+                            'targets': 6
+                        },
+                        {
+                            "render": function (data, type, row) {
+                                if (row.retailersIntegration)
+                                    return '<span class="badge bg-success">Yes</span>';
+                                else
+                                    return '<span class="badge bg-danger">No</span>';
+                            },
+                            'targets': 7
+                        },
+                        {
+                            'bSortable': false,
+                            'targets': [2, 4, 5, 6, 7]
+                        },
+                    ],
+                    "language": {
+                        "emptyTable": "No Record Exists.",
+                    },
+                    "fnServerData": function (sSource, aoData, fnCallback) {
+                        var myData = {};
+                        $.each(aoData, function (key, val) {
+                            myData[val["name"]] = val["value"];
+                        });
+                        $.ajax({
+                            "dataType": 'json',
+                            "type": "POST",
+                            "contentType": "application/json; charset=utf-8",
+                            "url": '@Url.Action("GetShopMasterData", "Home")' + '?&d=' + Math.random(),
+                            "data": JSON.stringify(myData),
+                            "success": function (json) {
+                                fnCallback(json);
+                                dtShopMaster.columns.adjust();
+                            }
+                        });
+                    }
+                });
+            }
+            else
+                dtShopMaster.draw();
+        }
+    </script>
+}
+

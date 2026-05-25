@@ -1,0 +1,276 @@
+﻿@model vmRetailerLocation
+@{
+    ViewData["Title"] = "AddEditLocation";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section styles {
+    <link href="~/js/Plugins/datepicker/bootstrap-datepicker.min.css" rel="stylesheet" />
+    <link href="~/js/Plugins/bootstrap-sweetalert/sweetalert.css" rel="stylesheet" />
+    <style>
+        textarea {
+            height: 150px !important;
+        }
+
+        .CategoryHead {
+            font-size: 23px;
+            background-color: #d9d8d8;
+            padding: 5px 0;
+            margin-bottom: 11px;
+            text-align: center;
+        }
+    </style>
+}
+<div class="app-wrapper">
+    <div class="app-content pt-3 p-md-3 p-lg-4">
+        <div class="container-xl">
+            <div class="row g-3 mb-4 align-items-center justify-content-between">
+                <div class="col-auto">
+                    <a class="btn btn-sm app-btn-primary" href="@Url.Action("GetRetailerLocations", "Home")">
+                        &laquo; Back
+                    </a>
+                </div>
+            </div>
+            <div class="row g-3 mb-4 align-items-center justify-content-between">
+                <div class="col-auto">
+                    <h1 class="app-page-title mb-0">@(Model.RetailerLocationId > 0 ? "Edit Location : " + Model.LocationName : "Add Retailer Location")</h1>
+                </div>
+            </div>
+
+            <div class="app-card app-card-settings shadow-sm p-4">
+                <div class="app-card-body">
+                    <form id="CreateNewForm" class="settings-form" method="post" asp-controller="Home" asp-action="SaveRetailerLocation">
+                        
+                        <div class="tab-content" id="AddLocationTabContent">
+                            <div class="tab-pane fade show active" id="LocationInfo" role="tabpanel" aria-labelledby="LocationInfo-tab">
+                                <div class="row">
+                                    @if (Model.RetailerLocationId > 0)
+                                    {
+                                        @Html.HiddenFor(model => model.RetailerLocationId)
+                                        @Html.HiddenFor(model => model.RetailerId)
+                                        <div class="col-md-4">
+                                            <div class="mb-4">
+                                                @Html.LabelFor(m => m.RetailerName, new { @class = "form-label" })
+                                                @Html.EditorFor(model => model.RetailerName, new { htmlAttributes = new { @class = "form-control form-control-sm txtEmail", @readonly = "readonly" } })
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-4">
+                                                @Html.LabelFor(m => m.Category, new { @class = "form-label" })
+                                                @Html.EditorFor(model => model.Category, new { htmlAttributes = new { @class = "form-control form-control-sm txtFirstName", @readonly = "readonly" } })
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="col-6">
+                                            @Html.LabelFor(m => m.RetailerId, "Retailer", new { @class = "form-label" })
+
+                                            @Html.DropDownListFor(
+                                            m => m.RetailerId,
+                                                                                new SelectList(Model.Retailers, "RetailerMasterId", "Name"),
+                                                                                "--- Select Source ---",
+                                                                                new { @class = "form-select", id = "txtsearchcreatedsource" }
+                                                                                )
+
+                                        @Html.ValidationMessageFor(m => m.RetailerId, "", new { @class = "text-danger" })
+
+                                        </div>
+                                    }
+
+                                    <div class="col-md-4">
+                                        <div class="mb-4">
+                                            @Html.LabelFor(m => m.LocationName, new { @class = "form-label" })
+                                            @Html.EditorFor(model => model.LocationName, new { htmlAttributes = new { @class = "form-control form-control-sm", placeholder = "Enter Location Name", required = "required" } })
+                                            @Html.ValidationMessageFor(model => model.LocationName, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-4">
+                                            @Html.LabelFor(m => m.PhoneNumber, new { @class = "form-label" })
+                                            @Html.EditorFor(model => model.PhoneNumber, new { htmlAttributes = new { @class = "form-control form-control-sm txtEmail", placeholder = "Phone Number" } })
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-4">
+                                            @Html.LabelFor(m => m.Latitude, new { @class = "form-label" })
+                                            @Html.EditorFor(model => model.Latitude, new { htmlAttributes = new { @class = "form-control form-control-sm txtFirstName", placeholder = "Enter Latitude" } })
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-4">
+                                            @Html.LabelFor(m => m.Longitude, new { @class = "form-label" })
+                                            @Html.EditorFor(model => model.Longitude, new { htmlAttributes = new { @class = "form-control form-control-sm", placeholder = "Enter Longitude" } })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="mb-3">
+                                            @Html.LabelFor(m => m.Address, new { @class = "form-label" })
+                                            @Html.EditorFor(model => model.Address, new { htmlAttributes = new { @class = "form-control form-control-sm txtLastName", placeholder = "Enter Address", required = "required" } })
+                                            @Html.ValidationMessageFor(model => model.Address, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="mb-3">
+                                            @Html.LabelFor(m => m.City, new { @class = "form-label" })
+                                            @Html.EditorFor(model => model.City, new { htmlAttributes = new { @class = "form-control form-control-sm txtLastName", placeholder = "Enter City", required = "required" } })
+                                            @Html.ValidationMessageFor(model => model.City, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="mb-3">
+                                            @Html.LabelFor(m => m.State, new { @class = "form-label" })
+                                            @Html.EditorFor(model => model.State, new { htmlAttributes = new { @class = "form-control form-control-sm txtLastName", placeholder = "Enter State", required = "required" } })
+                                            @Html.ValidationMessageFor(model => model.State, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="mb-3">
+                                            @Html.LabelFor(m => m.Zipcode, new { @class = "form-label" })
+                                            @Html.EditorFor(model => model.Zipcode, new { htmlAttributes = new { @class = "form-control form-control-sm txtLastName", placeholder = "Enter Zip Code", required = "required" } })
+                                            @Html.ValidationMessageFor(model => model.Zipcode, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            @Html.LabelFor(m => m.GMapDirection, new { @class = "form-label" })
+                                            @Html.TextAreaFor(model => model.GMapDirection, new { @class = "form-control", placeholder = "Enter Google Map Direction" })
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            @Html.LabelFor(m => m.StoreUrl, new { @class = "form-label" })
+                                            @Html.TextAreaFor(model => model.StoreUrl, new { @class = "form-control", placeholder = "Enter Store URL" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            @Html.LabelFor(m => m.Hrs, new { @class = "form-label" })
+                                            <table class="table align-middle table-borderless">
+                                                <thead>
+                                                    <tr>
+                                                        <th >Day</th>
+                                                        <th class="text-center form-label">Open</th>
+                                                        <th class="text-center form-label">Close</th>
+                                                        <th class="text-center form-label" ></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @for (var i = 0; i < Model.Hrs!.Count; i++)
+                                                    {
+                                                        <tr data-row="@i">
+                                                            @Html.HiddenFor(m => m.Hrs[i].HourId)
+                                                            <td>
+                                                                @Html.DisplayFor(m => m.Hrs[i].DayOfWeek)
+                                                                @Html.HiddenFor(m => m.Hrs[i].DayOfWeek)
+                                                            </td>
+                                                            <td class="text-center">
+                                                                <input type="time"
+                                                                       class="form-control form-control-sm hr-open"
+                                                                       name="Hrs[@i].From"
+                                                                       value="@(Model.Hrs[i].From ?? "")"
+                                                                       @(Model.Hrs[i].Visible ? "" : "disabled") />
+                                                            </td>
+                                                            <td class="text-center">
+                                                                <input type="time"
+                                                                       class="form-control form-control-sm hr-close"
+                                                                       name="Hrs[@i].To"
+                                                                       value="@(Model.Hrs[i].To ?? "")"
+                                                                       @(Model.Hrs[i].Visible ? "" : "disabled") />
+                                                            </td>
+                                                            <td class="text-center">
+                                                                @Html.HiddenFor(m => m.Hrs[i].Visible, new { @class = "hr-visible-hidden" })
+
+                                                                <button type="button" class="btn btn-link p-0 hr-visible-toggle" data-row="@i">
+                                                                    <i class="@(Model.Hrs[i].Visible ? "fas fa-eye text-success" : "fas fa-eye-slash text-muted")"></i>
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn app-btn-primary btnSaveRLocation">Save Changes</button>
+                        <a href="@Url.Action("GetRetailerLocations", "Home")" class="btn app-btn-secondary-danger">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/Plugins/datepicker/bootstrap-datepicker.min.js"></script>
+    <script src="~/js/Plugins/bootstrap-sweetalert/sweetalert.min.js"></script>
+
+    @if (TempData["SuccessMessage"] != null && TempData["SuccessMessage"].ToString() != "")
+    {
+        <script type="text/javascript">
+            swal({ title: 'Success!', confirmButtonClass: 'app-btn-primary', text: '@TempData["SuccessMessage"].ToString()', type: 'success' });
+        </script>
+    }
+    @if (TempData["ErrorMessage"] != null && TempData["ErrorMessage"].ToString() != "")
+    {
+        <script type="text/javascript">
+            swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: '@TempData["ErrorMessage"].ToString()', type: 'warning' });
+        </script>
+    }
+    <script type="text/javascript">
+        $(document).ready(function () {
+           document.querySelectorAll('.hr-visible-toggle').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const row = this.closest('tr');
+                const icon = this.querySelector('i');
+                const hidden = row.querySelector('.hr-visible-hidden');
+                const open = row.querySelector('.hr-open');
+                const close = row.querySelector('.hr-close');
+
+                if (hidden.value === "True" || hidden.value === "true") {
+                    // Turn visibility OFF
+                    hidden.value = "false";
+                    icon.classList.remove('fa-eye', 'text-success');
+                    icon.classList.add('fa-eye-slash', 'text-muted');
+
+                    // open.value = "";
+                    // close.value = "";
+                    open.disabled = true;
+                    close.disabled = true;
+                    open.classList.add('bg-light');
+                    close.classList.add('bg-light');
+                } else {
+                    // Turn visibility ON
+                    hidden.value = "true";
+                    icon.classList.remove('fa-eye-slash', 'text-muted');
+                    icon.classList.add('fa-eye', 'text-success');
+
+                    open.disabled = false;
+                    close.disabled = false;
+                    open.classList.remove('bg-light');
+                    close.classList.remove('bg-light');
+                }
+            });
+        });
+
+
+            $(".btnSaveRLocation").click(function () {
+                if ($("#CreateNewForm").valid()) {
+                    BlockUI();
+                    $("#CreateNewForm").submit();
+                }
+            });
+        });
+    </script>
+
+}

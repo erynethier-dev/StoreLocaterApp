@@ -1,0 +1,101 @@
+﻿/*#region For validation text*/
+.text-danger {
+    color: #dc3545 !important;
+    font-size: 14px;
+}
+/*#endregion For validation text*/
+
+/*#region Datatable paging and filter*/
+.dataTables_info {
+    margin-left: 10px;
+    color: #5d6778;
+    font-size: .875rem;
+}
+
+.dataTables_paginate {
+    padding-right: 10px;
+    padding-bottom: 5px;
+}
+
+    .dataTables_paginate .pagination {
+        font-size: .875rem;
+    }
+
+        .dataTables_paginate .pagination .page-link {
+            padding: 0.25rem 0.5rem;
+        }
+
+        .dataTables_paginate .pagination .page-item.disabled .page-link {
+            color: #9fa7b5;
+        }
+
+        .dataTables_paginate .pagination .page-item.active .page-link {
+            background: #747f94;
+            color: #fff;
+            border-color: #747f94;
+        }
+
+        .dataTables_paginate .pagination .page-link {
+            color: #5d6778;
+            padding: 0.25rem 0.5rem;
+        }
+
+.dataTables_filter input {
+    min-width: 250px;
+    height: 2rem;
+    margin: 10px 10px 0px 5px;
+}
+
+.dataTables_length {
+    margin: 10px 0px 0px 10px;
+    font-size: 14px;
+}
+
+    .dataTables_length .custom-select {
+        line-height: 1.1;
+        height: 30px;
+        transition: background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+        padding: 0.375rem 1.75rem 0.375rem 0.75rem;
+        font-size: .9rem;
+        font-weight: 400;
+        background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 5'%3e%3cpath fill='%23343a40' d='M2 0L0 2h4zm0 5L0 3h4z'/%3e%3c/svg%3e") no-repeat right .75rem center/8px 10px;
+        color: #495057;
+        vertical-align: middle;
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+    }
+/*#endregion Datatable paging and filter*/
+
+/*#region Datatable Row Child Expand/Collapse*/
+td.dt-control {
+    background: url("https://www.datatables.net/examples/resources/details_open.png") no-repeat center center;
+    cursor: pointer
+}
+
+tr.dt-hasChild td.dt-control {
+    background: url("https://www.datatables.net/examples/resources/details_close.png") no-repeat center center
+}
+/*#endregion Datatable Row Child Expand/Collapse*/
+
+
+.app-btn-secondary-danger {
+    background: #fff;
+    color: #5d6778;
+    border: 1px solid #bcc1cb;
+}
+
+    .app-btn-secondary-danger:hover {
+        color: #d26d69;
+        border: 1px solid #d26d69;
+        background: #fff;
+    }
+
+.validation-summary-errors ul{
+    margin: 0;
+}
+
+.logo-icon {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}

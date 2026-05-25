@@ -1,0 +1,614 @@
+<link rel="stylesheet" href="{{ 'store-locator.css' | asset_url }}">
+
+<div class="store-locator-block"
+     data-block-id="{{ block.id }}"
+     data-google-api-key="{{ block.settings.mapAPIKey}}"
+     data-enable-search="{{ block.settings.enable_search }}"
+     data-enable-filters="{{ block.settings.enable_filters }}"
+     data-default-zoom="{{ block.settings.default_zoom | default: 12 }}"
+     data-shop-domain="{{ shop.permanent_domain }}">
+
+  <div class="store-locator-container" style="
+    max-width: 1200px;
+    width: 100%;
+    height: {{ block.settings.height | default: '600px' }};
+    margin: {{ block.settings.margin_top | default: 20 }}px auto {{ block.settings.margin_bottom | default: 20 }}px auto;
+    {% if block.settings.enable_rounded_corners %}border-radius: 12px; overflow: hidden;{% endif %}
+    background: {{ block.settings.background_color | default: '#f8f9fa' }};
+    {% if block.settings.enable_shadow %}box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);{% endif %}
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  ">
+
+    {% if block.settings.show_sidebar %}
+    <div class="store-locator-sidebar" style="
+      width: 300px;
+      background: {{ block.settings.sidebar_background | default: 'white' }};
+      border-right: 1px solid {{ block.settings.border_color | default: '#e5e7eb' }};
+    ">
+      <div class="search-controls">
+        {% if block.settings.enable_search %}
+        <div class="search-input-wrapper">
+          <input
+            type="text"
+            id="block-location-search-{{ block.id }}"
+            placeholder="{{ block.settings.search_placeholder | default: 'Enter Address or Zip Code' }}"
+            class="location-search-input"
+            style="
+              {% if block.settings.search_primary_color %}
+              border-color: {{ block.settings.search_primary_color }};
+              {% endif %}
+            "
+          />
+          <div class="search-spinner" id="block-search-spinner-{{ block.id }}" style="display: none;">
+            <div class="spinner"></div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if block.settings.enable_filters %}
+        <div class="filter-controls">
+          <select id="block-tag-filter-{{ block.id }}" class="tag-filter-select">
+            <option value="all">All Tags</option>
+          </select>
+          <select id="block-range-filter-{{ block.id }}" class="range-filter-select">
+            <option value="5">5 miles</option>
+            <option value="10">10 miles</option>
+            <option value="25">25 miles</option>
+            <option value="50" selected>50 miles</option>
+            <option value="100">100 miles</option>
+          </select>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="locations-list" id="block-locations-list-{{ block.id }}">
+        <div class="loading-placeholder">
+          <div class="spinner"></div>
+          <div class="loading-text">Loading locations...</div>
+        </div>
+      </div>
+
+      <div class="search-tip" id="block-search-tip-{{ block.id }}">
+        Powered by <a href="https://apps.shopify.com/dynamic-store-locator" target="_blank">
+                <img
+                  src="{{ 'custom-logo.svg' | asset_url }}"
+                  alt="My Logo"
+                  width="66"
+                  height="18"
+                  style="width: 66px; height: 18px; object-fit: 'contain'; "
+                />
+              </a>
+      </div>
+      
+      <div class="load-more-container" id="block-load-more-{{ block.id }}" style="
+        padding: 16px 20px;
+        text-align: center;
+        border-top: 1px solid #e5e7eb;
+        background-color: #f9fafb;
+        display: none;
+      ">
+        <button class="load-more-btn" style="
+          background: #3b82f6;
+          color: white;
+          border: none;
+          padding: 10px 20px;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 14px;
+          transition: background-color 0.2s;
+        " onmouseover="this.style.backgroundColor='#2563eb'" onmouseout="this.style.backgroundColor='#3b82f6'">
+          Load More Locations
+        </button>
+        <div class="locations-count" style="
+          font-size: 12px;
+          color: #6b7280;
+          margin-top: 4px;
+        "></div>
+      </div>
+    </div>
+    {% endif %}
+    
+    <div class="map-container" id="block-map-container-{{ block.id }}" style="flex: 1;">
+      <div id="block-google-map-{{ block.id }}" class="google-map"></div>
+      <div class="map-loading" id="block-map-loading-{{ block.id }}">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Loading map...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+/* Block-specific overrides */
+#block-{{ block.id }} .store-locator-container {
+  {% if block.settings.search_primary_color %}
+  --primary-color: {{ block.settings.search_primary_color }};
+  {% endif %}
+  {% if block.settings.selected_background %}
+  --selected-background: {{ block.settings.selected_background }};
+  {% endif %}
+  {% if block.settings.badge_background %}
+  --badge-background: {{ block.settings.badge_background }};
+  {% endif %}
+  {% if block.settings.badge_color %}
+  --badge-color: {{ block.settings.badge_color }};
+  {% endif %}
+}
+
+#block-{{ block.id }} .location-search-input:focus {
+  {% if block.settings.search_primary_color %}
+  border-color: {{ block.settings.search_primary_color }};
+  box-shadow: 0 0 0 3px {{ block.settings.search_primary_color | color_modify: 'alpha', 0.1 }};
+  {% endif %}
+}
+
+#block-{{ block.id }} .tag-filter-select:focus,
+#block-{{ block.id }} .range-filter-select:focus {
+  {% if block.settings.search_primary_color %}
+  border-color: {{ block.settings.search_primary_color }};
+  box-shadow: 0 0 0 2px {{ block.settings.search_primary_color | color_modify: 'alpha', 0.1 }};
+  {% endif %}
+}
+
+#block-{{ block.id }} .location-item.selected {
+  {% if block.settings.selected_background %}
+  background-color: {{ block.settings.selected_background }};
+  {% endif %}
+  {% if block.settings.search_primary_color %}
+  border-left: 4px solid {{ block.settings.search_primary_color }};
+  {% endif %}
+}
+
+#block-{{ block.id }} .badge.distance {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+#block-{{ block.id }} .spinner,
+#block-{{ block.id }} .loading-spinner {
+  {% if block.settings.search_primary_color %}
+  border-top-color: {{ block.settings.search_primary_color }};
+  {% endif %}
+}
+
+/* Map Designer Integration Styles */
+#block-{{ block.id }} .store-locator-container {
+  font-family: var(--primary-font, 'Segoe UI'), Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#block-{{ block.id }} .location-item .location-name {
+  font-family: var(--primary-font, inherit) !important;
+  color: var(--primary-text-color, #1f2937) !important;
+  font-size: var(--primary-font-size, 14px) !important;
+}
+
+#block-{{ block.id }} .location-item .location-address,
+#block-{{ block.id }} .location-item .location-phone {
+  font-family: var(--secondary-font, inherit) !important;
+  color: var(--secondary-text-color, #6b7280) !important;
+  font-size: var(--secondary-font-size, 12px) !important;
+}
+
+#block-{{ block.id }} .location-item .location-phone a {
+  color: var(--secondary-text-color, #3b82f6) !important;
+  text-decoration-color: var(--secondary-text-color, #3b82f6) !important;
+}
+
+/* Search input styling with designer settings */
+#block-{{ block.id }} .location-search-input {
+  font-family: var(--secondary-font, inherit);
+}
+
+/* Filter controls styling */
+#block-{{ block.id }} .tag-filter-select,
+#block-{{ block.id }} .range-filter-select {
+  font-family: var(--secondary-font, inherit);
+}
+
+#block-{{ block.id }} .store-locator-container {
+  height: var(--desktop-height, {{ block.settings.height | default: '600px' }});
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+  #block-{{ block.id }} .store-locator-container {
+    flex-direction: column-reverse;
+    height: auto !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin-left: calc(50% - 50vw) !important;
+    margin-right: calc(50% - 50vw) !important;
+    margin-top: {{ block.settings.margin_top | default: 10 | divided_by: 2 }}px !important;
+    margin-bottom: {{ block.settings.margin_bottom | default: 10 | divided_by: 2 }}px !important;
+  }
+  
+  #block-{{ block.id }} .store-locator-sidebar {
+    width: 100% !important;
+    border-right: none;
+    border-bottom: none;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  #block-{{ block.id }} .search-controls {
+    order: 1;
+  }
+  
+  #block-{{ block.id }} .map-container {
+    order: 2;
+    height: {{ block.settings.mobile_map_height | default: '400px' }};
+    width: 100%;
+  }
+  
+  #block-{{ block.id }} .locations-list {
+    order: 3;
+    max-height: {{ block.settings.mobile_sidebar_height | default: '300px' }};
+  }
+  
+  #block-{{ block.id }} .search-tip {
+    order: 4;
+  }
+  
+  #block-{{ block.id }} .tag-filter-select {
+    flex: 2;
+    min-width: 0;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #block-{{ block.id }} .range-filter-select {
+    flex: 1;
+    min-width: 100px;
+  }
+
+  #block-{{ block.id }} .filter-controls {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+
+  @media (max-width: 768px) {
+    #block-{{ block.id }} .filter-controls {
+      flex-direction: row;
+      gap: 8px;
+      width: 100%;
+    }
+    
+    #block-{{ block.id }} .tag-filter-select {
+      flex: 2;
+      max-width: 60%;
+    }
+    
+    #block-{{ block.id }} .range-filter-select {
+      flex: 1;
+      max-width: 40%;
+      min-width: 90px;
+    }
+  }
+
+  #block-{{ block.id }} .store-locator-container {
+    height: auto !important;
+  }
+}
+
+@media (max-width: 480px) {
+  #block-{{ block.id }} .store-locator-container {
+    {% if block.settings.enable_rounded_corners %}border-radius: 8px;{% endif %}
+  }
+}
+</style>
+
+<script src="{{ 'store-locator.js' | asset_url }}" defer></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    async function loadMapDesignerSettings() {
+      try {
+        const response = await fetch(`/apps/h1-store-locator?shop={{ shop.permanent_domain }}&settings=true`);
+        const data = await response.json();
+        return data.settings || {};
+      } catch (error) {
+        console.error('Failed to load map designer settings:', error);
+        return {};
+      }
+    }
+
+    async function initStoreLocator() {
+      if (typeof window.StoreLocator === 'undefined') {
+        setTimeout(initStoreLocator, 100);
+        return;
+      }
+
+      const blockElement = document.querySelector('[data-block-id="{{ block.id }}"]');
+      if (!blockElement) return;
+
+      // Load map designer settings
+      const mapDesignerSettings = await loadMapDesignerSettings();
+      
+      // Apply designer settings to the container
+      if (mapDesignerSettings && Object.keys(mapDesignerSettings).length > 0) {
+        applyMapDesignerSettings(blockElement, mapDesignerSettings);
+      }
+
+      const designerZoom = mapDesignerSettings?.map?.zoom;
+      const blockZoom = parseInt(blockElement.dataset.defaultZoom) || 12;
+      const finalZoom = designerZoom ? parseInt(designerZoom) : blockZoom;
+
+      const config = {
+        googleMapsApiKey: blockElement.dataset.googleApiKey,
+        enableSearch: blockElement.dataset.enableSearch === 'true',
+        enableFilters: blockElement.dataset.enableFilters === 'true',
+        defaultZoom: finalZoom,
+        shopDomain: blockElement.dataset.shopDomain,
+        blockId: 'block-{{ block.id }}',
+        containerId: 'block-{{ block.id }}',
+        mapDesignerSettings: mapDesignerSettings // Pass settings to StoreLocator
+      };
+
+      const blockLocator = new window.StoreLocator(config);
+
+      blockLocator.getElement = function(baseId) {
+        return document.getElementById(`block-${baseId}-{{ block.id }}`);
+      };
+
+      blockElement.storeLocatorInstance = blockLocator;
+
+      blockLocator.init();
+
+      blockElement.dispatchEvent(new CustomEvent('storeLocatorInitialized', {
+        detail: {
+          blockId: '{{ block.id }}',
+          instance: blockLocator
+        }
+      }));
+    }
+
+    {% comment %} function initStoreLocator() {
+      if (typeof window.StoreLocator === 'undefined') {
+        setTimeout(initStoreLocator, 100);
+        return;
+      }
+
+      const blockElement = document.querySelector('[data-block-id="{{ block.id }}"]');
+      if (!blockElement) return;
+
+      const config = {
+        googleMapsApiKey: blockElement.dataset.googleApiKey,
+        enableSearch: blockElement.dataset.enableSearch === 'true',
+        enableFilters: blockElement.dataset.enableFilters === 'true',
+        defaultZoom: parseInt(blockElement.dataset.defaultZoom) || 12,
+        shopDomain: blockElement.dataset.shopDomain,
+        blockId: 'block-{{ block.id }}',
+        containerId: 'block-{{ block.id }}'
+      };
+
+      const blockLocator = new window.StoreLocator(config);
+
+      blockLocator.getElement = function(baseId) {
+        return document.getElementById(`block-${baseId}-{{ block.id }}`);
+      };
+
+      blockElement.storeLocatorInstance = blockLocator;
+
+      blockLocator.init();
+
+      blockElement.dispatchEvent(new CustomEvent('storeLocatorInitialized', {
+        detail: {
+          blockId: '{{ block.id }}',
+          instance: blockLocator
+        }
+      }));
+    } {% endcomment %}
+
+    function applyMapDesignerSettings(blockElement, settings) {
+      const container = blockElement.querySelector('.store-locator-container');
+      if (!container || !settings) return;
+
+      if (settings.map) {
+        if (settings.map.width) {
+          container.style.width = '100%';
+        }
+        if (settings.map.height) {
+          container.style.setProperty('--desktop-height', settings.map.height);
+        }
+      }
+
+      // Apply theme colors and fonts
+      if (settings.theme) {
+        if (settings.theme.color) {
+          container.style.setProperty('--primary-text-color', settings.theme.color.primary);
+          container.style.setProperty('--secondary-text-color', settings.theme.color.secondary);
+        }
+        
+        if (settings.theme.primary_font) {
+          container.style.setProperty('--primary-font', settings.theme.primary_font);
+        }
+        if (settings.theme.secondary_font) {
+          container.style.setProperty('--secondary-font', settings.theme.secondary_font);
+        }
+        
+        container.style.setProperty('--primary-font-size', '14px');
+        container.style.setProperty('--secondary-font-size', '12px');
+      }
+    }
+
+    initStoreLocator();
+  });
+
+  document.addEventListener('shopify:section:load', function(event) {
+    if (event.target.querySelector('[data-block-id="{{ block.id }}"]')) {
+      setTimeout(function() {
+        const blockElement = document.querySelector('[data-block-id="{{ block.id }}"]');
+        if (blockElement && blockElement.storeLocatorInstance) {
+          blockElement.storeLocatorInstance.init();
+        }
+      }, 100);
+    }
+  });
+
+  document.addEventListener('shopify:section:unload', function(event) {
+    if (event.target.querySelector('[data-block-id="{{ block.id }}"]')) {
+      const blockElement = document.querySelector('[data-block-id="{{ block.id }}"]');
+      if (blockElement && blockElement.storeLocatorInstance) {
+        if (blockElement.storeLocatorInstance.markers) {
+          blockElement.storeLocatorInstance.markers.forEach(marker => marker.setMap(null));
+        }
+        if (blockElement.storeLocatorInstance.currentInfoWindow) {
+          blockElement.storeLocatorInstance.currentInfoWindow.close();
+        }
+      }
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Store Locator",
+  "target": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Display Settings"
+    },
+    {
+      "type": "text",
+      "id": "mapAPIKey",
+      "label": "Google Map API Key",
+      "info": "Google Map API Key of the store locator"
+    },
+    {
+      "type": "text",
+      "id": "height",
+      "label": "Height",
+      "default": "600px",
+      "info": "Height of the store locator"
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "label": "Top Margin",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 20,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "label": "Bottom Margin",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 20,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sidebar",
+      "label": "Show Sidebar",
+      "default": true,
+      "info": "Display the locations list sidebar"
+    },
+    {
+      "type": "header",
+      "content": "Features"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_search",
+      "label": "Enable Location Search",
+      "default": true,
+      "info": "Allow users to search for locations by address"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filters",
+      "label": "Enable Tag Filters",
+      "default": true,
+      "info": "Show tag-based filtering options"
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Search Placeholder Text",
+      "default": "Enter Address or Zip Code"
+    },
+    {
+      "type": "range",
+      "id": "default_zoom",
+      "label": "Default Map Zoom Level",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "default": 12,
+      "info": "Initial zoom level for the map"
+    },
+    {
+      "type": "header",
+      "content": "Styling"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#f8f9fa"
+    },
+    {
+      "type": "color",
+      "id": "sidebar_background",
+      "label": "Sidebar Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "search_primary_color",
+      "label": "Primary Accent Color",
+      "default": "#3b82f6",
+      "info": "Used for focus states and selection"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border Color",
+      "default": "#e5e7eb"
+    },
+    {
+      "type": "color",
+      "id": "selected_background",
+      "label": "Selected Item Background",
+      "default": "#eff6ff"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_rounded_corners",
+      "label": "Enable Rounded Corners",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_shadow",
+      "label": "Enable Shadow",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Mobile"
+    },
+    {
+      "type": "text",
+      "id": "mobile_sidebar_height",
+      "label": "Mobile Sidebar Height",
+      "default": "300px"
+    },
+    {
+      "type": "text",
+      "id": "mobile_map_height",
+      "label": "Mobile Map Height",
+      "default": "400px"
+    }
+  ]
+}
+{% endschema %}

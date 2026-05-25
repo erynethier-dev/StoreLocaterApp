@@ -1,0 +1,41 @@
+﻿@model vmLogin
+@{
+    ViewData["Title"] = "Thank You";
+    Layout = null;
+}
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Dynamic Store Locator</title>
+    <link href="~/css/main.css" rel="stylesheet" />
+    <link rel="icon" type="image/x-icon" href="/images/app-icon.png">
+    <style>
+        .app-auth-wrapper .app-logo .logo-icon {
+            width: 200px;
+        }
+        @@media(max-width: 768px)
+        {
+            .app-auth-wrapper .app-logo .logo-icon {
+                width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="row g-0 app-auth-wrapper align-items-center">
+        <div class="col-12 auth-main-col text-center p-3">
+            <div class="d-flex flex-column align-content-end">
+                <div class="mx-auto">
+                    <div class="app-auth-branding mb-4">
+                        <a class="app-logo">
+                            <img class="logo-icon me-2" src="~/images/ThankYouSuccess.png" />
+                        </a>
+                    </div>
+                    <h1 class="auth-heading text-center mb-5 fs-2">Thank you for registering!</h1>
+                    <h5 class="text-center mb-5 fs-6">You will be able to access this site after adminstrator grants permission.</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>

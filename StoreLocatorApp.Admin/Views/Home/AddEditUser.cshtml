@@ -1,0 +1,277 @@
+﻿@using StoreLocatorApp.Admin.Helper;
+@model vmAccount
+@{
+    ViewData["Title"] = "AddEditUser";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section styles{
+    <link href="~/js/Plugins/bootstrap-sweetalert/sweetalert.css" rel="stylesheet" />
+}
+<div class="app-wrapper">
+    <div class="app-content pt-3 p-md-3 p-lg-4">
+        <div class="container-xl">
+            <div class="row g-3 mb-4 align-items-center justify-content-between">
+                <div class="col-auto">
+                    <h1 class="app-page-title mb-0"><i class="far fa-user-circle"></i>&nbsp;&nbsp;@(!string.IsNullOrEmpty(Model.Username) ? "Edit User : " + (Model.Username) : "Add User")</h1>
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.Username))
+            {
+                <div class="row gy-4">
+                    <input type="hidden" asp-for="@Model.Username" class="hdnUserName"/>
+                    <div class="col-12 col-lg-6">
+                        <div class="app-card shadow-sm d-flex flex-column align-items-start border-bottom">
+                            <form id="ChangeEmail">
+                                <div class="app-card-header p-3 border-bottom-0">
+                                    <div class="row align-items-center gx-3">
+                                        <div class="col-auto">
+                                            <div class="app-icon-holder">
+                                                <i class="fas fa-at fs-2"></i>
+                                            </div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <h4 class="app-card-title">Change Email</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="app-card-body px-4 w-100">
+                                    <div class="item py-3">
+                                        <div class="row justify-content-between align-items-center">
+                                            <div class="col-auto">
+                                                <div class="item-label mb-2"><strong>Email</strong></div>
+                                                <div class="item-data">
+                                                    <input type="text" asp-for="@Model.Email" class="form-control txtEmail" placeholder="Email" style="width:300px;" required />
+                                                    <span asp-validation-for="@Model.Email" class="text-danger"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="app-card-footer p-4 mt-auto">
+                                    <input type="button" value="Save Email" class="btn app-btn-secondary updateEmail" />
+                                </div>
+                            </form>
+                        </div>
+                        <div class="app-card shadow-sm d-flex flex-column align-items-start border-bottom mt-2">
+                            <form id="userRole">
+                                <div class="app-card-header p-3 border-bottom-0">
+                                    <div class="row align-items-center gx-3">
+                                        <div class="col-auto">
+                                            <div class="app-icon-holder">
+                                                <i class="fas fa-user-tag fs-4"></i>
+                                            </div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <h4 class="app-card-title">Change Role</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="app-card-body px-4 w-100">
+                                    <div class="item py-3">
+                                        <div class="row justify-content-between align-items-center">
+                                            <div class="col-auto">
+                                                <div class="item-label mb-2"><strong>User Role</strong></div>
+                                                <div class="item-data">
+                                                    <select asp-for="@Model.Role" asp-items="Html.GetEnumSelectList<UserRole>()" class="form-select ddlRole" style="width:300px;" required>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="app-card-footer p-4 mt-auto">
+                                    <input type="button" value="Save Role" class="btn app-btn-secondary updateUserRole" />
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="app-card app-card-account shadow-sm d-flex flex-column align-items-start">
+                            <form id="changePassword">
+                                <div class="app-card-header p-3 border-bottom-0">
+                                    <div class="row align-items-center gx-3">
+                                        <div class="col-auto">
+                                            <div class="app-icon-holder">
+                                                <i class="fas fa-key fs-3"></i>
+                                            </div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <h4 class="app-card-title">Change Password</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="app-card-body px-4 w-100">
+                                    <div class="item py-3">
+                                        <div class="row justify-content-between align-items-center">
+                                            <div class="col-auto">
+                                                <div class="item-label mb-2"><strong>New Password</strong></div>
+                                                <div class="item-data">
+                                                    <input type="password" asp-for="@Model.vmChangePassword.NewPassword" class="form-control" placeholder="New password" style="width:300px;" required />
+                                                    <span asp-validation-for="@Model.vmChangePassword.NewPassword" class="text-danger"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="item py-3">
+                                        <div class="row justify-content-between align-items-center">
+                                            <div class="col-auto">
+                                                <div class="item-label mb-2"><strong>Confirm New Password</strong></div>
+                                                <div class="item-data">
+                                                    <input type="password" asp-for="@Model.vmChangePassword.ConfirmNewPassword" class="form-control txtNewPassword" placeholder="Confirm new password" style="width:300px;" required />
+                                                    <span asp-validation-for="@Model.vmChangePassword.ConfirmNewPassword" class="text-danger"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="app-card-footer p-4 mt-auto">
+                                    <input type="button" value="Save changes" class="btn app-btn-secondary updatePassword"/>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            }
+            else
+            {
+                <div class="app-card app-card-settings shadow-sm p-4">
+                    <div class="app-card-body">
+                        <form method="post" asp-controller="Home" asp-action="SaveNewUser">
+                            <div asp-validation-summary="All" class="text-danger"></div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        @Html.LabelFor(m => m.Role, new { @class = "form-label" })
+                                        <select asp-for="@Model.Role" asp-items="Html.GetEnumSelectList<UserRole>()" class="form-select" required>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        @Html.LabelFor(m => m.Username, new { @class = "form-label" })
+                                        @Html.EditorFor(model => model.Username, new { htmlAttributes = new { @class = "form-control form-control-sm", required = "required", placeholder = "UserName" } })
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        @Html.LabelFor(m => m.Email, new { @class = "form-label" })
+                                        @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control form-control-sm",required = "required", placeholder = "Email" } })
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        @Html.LabelFor(m => m.vmChangePassword.NewPassword, new { @class = "form-label" })
+                                        @Html.EditorFor(model => model.vmChangePassword.NewPassword, new { htmlAttributes = new { @class = "form-control form-control-sm", required = "required", placeholder = "Password" } })
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        @Html.LabelFor(m => m.vmChangePassword.ConfirmNewPassword, new { @class = "form-label" })
+                                        @Html.EditorFor(model => model.vmChangePassword.ConfirmNewPassword, new { htmlAttributes = new { @class = "form-control form-control-sm", required = "required", placeholder = "Confirm Password" } })
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn app-btn-primary">Create User</button>
+                            <a href="@Url.Action("GetUsers", "Home")" class="btn app-btn-secondary-danger">Cancel</a>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section scripts{
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/Plugins/bootstrap-sweetalert/sweetalert.min.js"></script>
+
+    @if (TempData["SuccessMessage"] != null && TempData["SuccessMessage"].ToString() != "")
+    {
+        <script type="text/javascript">
+            swal({ title: 'Success!', confirmButtonClass: 'app-btn-primary', text: '@TempData["SuccessMessage"].ToString()', type: 'success' });
+        </script>
+    }
+    @if (TempData["ErrorMessage"] != null && TempData["ErrorMessage"].ToString() != "")
+    {
+        <script type="text/javascript">
+            swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: '@TempData["ErrorMessage"].ToString()', type: 'warning' });
+        </script>
+    }
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $(".updateEmail").click(function () {
+                if ($("#ChangeEmail").valid()) {
+                    $.ajax({
+                        url: '/Home/ChangeEmail',
+                        type: "POST",
+                        data: { "userName": $(".hdnUserName").val(), "email": $(".txtEmail").val() },
+                        success: function (res) {
+                            if (res.success) {
+                                swal({ title: 'Success!', confirmButtonClass: 'app-btn-primary', text: res.message, type: 'success' });
+                            }
+                            else {
+                                swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: res.message, type: 'warning' });
+                            }
+                        },
+                        error: function (xhr, textStatus, error) {
+                            swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: "Something went wrong. Please try again.", type: 'warning' });
+                        },
+                        failure: function (response) {
+                            swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: "Something went wrong. Please try again.", type: 'warning' });
+                        }
+                    });
+                }
+            });
+
+            $(".updateUserRole").click(function () {
+                if ($("#userRole").valid()) {
+                    $.ajax({
+                        url: '/Home/ChangeUserRole',
+                        type: "POST",
+                        data: { "userName": $(".hdnUserName").val(), "role": $(".ddlRole :selected").val() },
+                        success: function (res) {
+                            if (res.success) {
+                                swal({ title: 'Success!', confirmButtonClass: 'app-btn-primary', text: res.message, type: 'success' });
+                            }
+                            else {
+                                swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: res.message, type: 'warning' });
+                            }
+                        },
+                        error: function (xhr, textStatus, error) {
+                            swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: "Something went wrong. Please try again.", type: 'warning' });
+                        },
+                        failure: function (response) {
+                            swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: "Something went wrong. Please try again.", type: 'warning' });
+                        }
+                    });
+                }
+            });
+
+            $(".updatePassword").click(function () {
+                if ($("#changePassword").valid()) {
+                    $.ajax({
+                        url: '/Home/UpdatePassword',
+                        type: "POST",
+                        data: { "userName": $(".hdnUserName").val(), "newPassword": $(".txtNewPassword").val() },
+                        success: function (res) {
+                            if (res.success) {
+                                swal({ title: 'Success!', confirmButtonClass: 'app-btn-primary', text: res.message, type: 'success' });
+                            }
+                            else {
+                                swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: res.message, type: 'warning' });
+                            }
+                        },
+                        error: function (xhr, textStatus, error) {
+                            swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: "Something went wrong. Please try again.", type: 'warning' });
+                        },
+                        failure: function (response) {
+                            swal({ title: 'Warning', confirmButtonClass: 'app-btn-primary', text: "Something went wrong. Please try again.", type: 'warning' });
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}

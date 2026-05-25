@@ -1,0 +1,310 @@
+{
+    "shops": [
+        {
+            "shopId": 0,
+            "shopName": "dev-dynamic-store-locator.myshopify.com",
+            "createdAt": "2024-03-20T12:00:00Z",
+            "lastUpdated": "2024-03-20T12:00:00Z",
+            "isDeleted": false,
+            "locations": [
+                {
+                    "locationId": 0,
+                    "shopId": 0,
+                    "locationName": "H1 Web Development",
+                    "address": {
+                        "addressId": 0,
+                        "locationId": 0,
+                        "address1": "201 Columbine Street",
+                        "address2": "Unit 300",
+                        "city": "Denver",
+                        "state": "CO",
+                        "zipcode": "80206"
+                    },
+                    "phoneNumber": "(303) 225-9372",
+                    "website": "www.h1webdev.com",
+                    "socials": [
+                        {
+                            "socialId": 0,
+                            "locationId": 0,
+                            "type": "facebook",
+                            "url": ""
+                        },
+                        {
+                            "socialId": 0,
+                            "locationId": 0,
+                            "type": "instagram",
+                            "url": ""
+                        }
+                    ],
+                    "hrs": [
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Monday",
+                            "from": "09:00",
+                            "to": "17:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Tuesday",
+                            "from": "09:00",
+                            "to": "17:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Wednesday",
+                            "from": "10:00",
+                            "to": "18:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Thursday",
+                            "from": "10:00",
+                            "to": "18:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Friday",
+                            "from": "10:00",
+                            "to": "18:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Saturday",
+                            "from": "10:00",
+                            "to": "18:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Sunday",
+                            "from": "10:00",
+                            "to": "18:00",
+                            "visible": true
+                        }
+                    ],
+                    "logo": "dummy-logo.png",
+                    "marker": {
+                        "markerId": 0,
+                        "locationId": 0,
+                        "custom": "h1-logo1.svg",
+                        "preset": "default",
+                        "width": "36px",
+                        "height": "36px",
+                        "color": "#5330F9"
+                    },
+                    "tags": [ "Wi-Fi Available", "Open 24-Hours" ],
+                    "visible": true,
+                    "source": "Manual",
+                    "firstUpdated": "2024-03-20T12:00:00Z",
+                    "lastUpdated": "2024-03-20T12:00:00Z"
+                },
+                {
+                    "locationId": 0,
+                    "shopId": 0,
+                    "locationName": "Innovate Labs",
+                    "address": {
+                        "addressId": 0,
+                        "locationId": 0,
+                        "address1": "800 Pearl Street",
+                        "address2": "",
+                        "city": "Boulder",
+                        "state": "CO",
+                        "zipcode": "80302"
+                    },
+                    "phoneNumber": "(987) 654-3210",
+                    "website": "https://www.innovate.com",
+                    "socials": [
+                        {
+                            "socialId": 0,
+                            "locationId": 0,
+                            "type": "linkedin",
+                            "url": "https://www.linkedin.com/company/example"
+                        }
+                    ],
+                    "hrs": [
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Monday",
+                            "from": "09:00",
+                            "to": "17:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Tuesday",
+                            "from": "09:00",
+                            "to": "17:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Wednesday",
+                            "from": "10:00",
+                            "to": "18:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Thursday",
+                            "from": "10:00",
+                            "to": "18:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Friday",
+                            "from": "10:00",
+                            "to": "18:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Saturday",
+                            "from": "10:00",
+                            "to": "18:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Sunday",
+                            "from": "10:00",
+                            "to": "18:00",
+                            "visible": true
+                        }
+                    ],
+                    "logo": "dummy-logo-2.png",
+                    "marker": {
+                        "markerId": 0,
+                        "locationId": 0,
+                        "custom": "h1-logo1.svg",
+                        "preset": "default",
+                        "width": "36px",
+                        "height": "36px",
+                        "color": "#5330F9"
+                    },
+                    "tags": [ "Wheelchair Accessible" ],
+                    "visible": true,
+                    "source": "Manual",
+                    "firstUpdated": "2024-03-20T14:00:00Z",
+                    "lastUpdated": "2024-03-20T14:00:00Z"
+                },
+                {
+                    "locationId": 0,
+                    "shopId": 0,
+                    "locationName": "Tech Hub",
+                    "address": {
+                        "addressId": 0,
+                        "locationId": 0,
+                        "address1": "1000 Walnut Street",
+                        "address2": "Floor 5",
+                        "city": "Boulder",
+                        "state": "CO",
+                        "zipcode": "80302"
+                    },
+                    "phoneNumber": "(987) 654-3210",
+                    "website": "https://www.techhub.com",
+                    "socials": [
+                        {
+                            "socialId": 0,
+                            "locationId": 0,
+                            "type": "linkedin",
+                            "url": "https://www.linkedin.com/company/example"
+                        }
+                    ],
+                    "hrs": [
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Monday",
+                            "from": "09:00",
+                            "to": "17:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Tuesday",
+                            "from": "09:00",
+                            "to": "17:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Wednesday",
+                            "from": "10:00",
+                            "to": "18:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Thursday",
+                            "from": "10:00",
+                            "to": "18:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Friday",
+                            "from": "10:00",
+                            "to": "18:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Saturday",
+                            "from": "10:00",
+                            "to": "18:00",
+                            "visible": true
+                        },
+                        {
+                            "hourId": 0,
+                            "locationId": 0,
+                            "dayOfWeek": "Sunday",
+                            "from": "10:00",
+                            "to": "18:00",
+                            "visible": true
+                        }
+                    ],
+                    "logo": "dummy-logo-2.png",
+                    "marker": {
+                        "markerId": 0,
+                        "locationId": 0,
+                        "custom": "h1-logo1.svg",
+                        "preset": "default",
+                        "width": "36px",
+                        "height": "36px",
+                        "color": "#5330F9"
+                    },
+                    "tags": [ "Wheelchair Accessible" ],
+                    "visible": true,
+                    "source": "Manual",
+                    "firstUpdated": "2024-03-20T14:00:00Z",
+                    "lastUpdated": "2024-03-20T14:00:00Z"
+                }
+            ]
+        }
+    ]
+}
